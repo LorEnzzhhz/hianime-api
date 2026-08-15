@@ -133,4 +133,9 @@ demo.js
 /htmls
 /filter.js
 
-tmp_rovodev_*.md
+.vercel
+.env*.local
+.dev.vars
+
+# Vercel proxy (separate repository)
+vercel-proxy/

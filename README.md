@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Bun](https://img.shields.io/badge/bun-%23000000.svg?style=flat&logo=bun&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=flat&logo=typescript&logoColor=white)
@@ -24,8 +24,9 @@
   - [Local Setup](#local-setup)
 - [Deployment](#deployment)
   - [Docker Deployment](#docker-deployment)
-  - [Vercel Deployment](#vercel-deployment-serverless--recommended)
-- [Video Integration](#video-integration)
+  - [Cloudflare Workers Deployment](#cloudflare-workers-deployment-recommended)
+  - [Vercel Proxy](#vercel-proxy-separate-deployment)
+  - [Replit Deployment](#replit-deployment)
 - [Documentation](#documentation)
   - [Anime Home Page](#1-get-anime-home-page)
   - [Anime Schedule](#2-get-anime-schedule)
@@ -39,6 +40,10 @@
   - [Anime Characters](#10-get-anime-characters)
   - [Character Details](#11-get-character-details)
   - [Anime Episodes](#12-get-anime-episodes)
+  - [Episode Servers](#13-get-anime-episode-servers)
+  - [Streaming Links](#14-get-anime-episode-streaming-links)
+  - [Embedded Player](#15-get-embedded-video-player)
+  - [Proxy Stream/Subtitle](#16-get-proxy-streamsubtitle)
   - [Anime Schedules](#17-get-anime-schedules-7-days)
   - [All Genres](#18-get-all-genres)
   - [Top Airing](#19-get-top-airing)
@@ -59,8 +64,9 @@
   - [Special](#34-get-special)
   - [Events](#35-get-events)
   - [Anime News](#37-get-anime-news)
-  - [Anime News](#37-get-anime-news)
+  - [Watch2gether](#38-get-watch2gether-rooms)
   - [Random Anime](#39-get-random-anime)
+  - [Clear Cache](#36-clear-redis-cache)
 - [Development](#development)
 - [Contributors](#contributors)
 - [Acknowledgments](#acknowledgments)
@@ -78,29 +84,15 @@ hianime-api is a comprehensive RESTful API that provides endpoints to retrieve a
 
 1. This API is recommended for **personal use only**. Deploy your own instance and customize it as needed.
 
-2. This API is just an **unofficial API for [hianime.to](https://hianime.to)** and is in no other way officially related to the same.
+2. This API is just an **unofficial API for [hianime.to](https://hianime.vc)** and is in no other way officially related to the same.
 
 3. The content that this API provides is not mine, nor is it hosted by me. These belong to their respective owners. This API just demonstrates how to build an API that scrapes websites and uses their content.
-
----
-
-## Video Integration
-
-For video playback, it is recommended to use the following external player. You can embed it using an `iframe` with the dynamic parameters retrieved from this API.
-
-**Embed Example URL:** `https://cdn.4animo.xyz/api/embed/hd-1/13825/sub?k=1&autoPlay=1&skipIntro=1&skipOutro=1`
-
-**Usage Example:**
-
-```html
-<iframe src="https://cdn.4animo.xyz/api/embed/hd-1/13825/sub?k=1&autoPlay=1&skipIntro=1&skipOutro=1" width="100%" height="500" frameborder="0" allow="autoplay; fullscreen; picture-in-picture"> </iframe>
-```
 
 ## Used By
 
 This API is used by the following projects:
 
-- **[ANIMO](https://4animo.xyz/)**: A comprehensive anime streaming platform that leverages this API for real-time anime data, schedules, and streaming links. Check it out to see the API in action!
+- **[Animo](https://animo.qzz.io/)**: A comprehensive anime streaming platform that leverages this API for real-time anime data, schedules, and streaming links. Check it out to see the API in action!
 
 ---
 
@@ -116,12 +108,33 @@ Make sure you have Bun.js installed on your system.
 https://bun.sh/docs/installation
 ```
 
+### NPM Usage
+
+**Run via CLI (npx):**
+
+```bash
+npx @ryanwtf88/hianime-api
+```
+
+**Install as Library:**
+
+```bash
+npm install @ryanwtf88/hianime-api
+```
+
+**Usage as Library:**
+
+```javascript
+import app from '@ryanwtf88/hianime-api';
+// Mount app or use fetch handler
+```
+
 ### Local Setup
 
 **Step 1:** Clone the repository
 
 ```bash
-git clone https://github.com/ryanwtf7/hianime-api.git
+git clone https://github.com/ryanwtf88/hianime-api.git
 ```
 
 **Step 2:** Navigate to the project directory
@@ -204,34 +217,76 @@ Then run:
 docker-compose up -d
 ```
 
-### Vercel Deployment (Serverless) ![Recommended](https://img.shields.io/badge/Recommended-blue?style=flat-square)
+### Cloudflare Workers Deployment ![Recommended](https://img.shields.io/badge/Recommended-blue?style=flat-square)
 
 **One-Click Deploy:**
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/ryanwtf7/hianime-api)
+[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ryanwtf88/hianime-api)
 
 **Manual Deployment:**
 
 1. Fork or clone the repository to your GitHub account
-2. Sign up at [Vercel](https://vercel.com)
-3. Create a new project and import your repository
-4. Click "Deploy"
+2. Sign up at [Cloudflare](https://dash.cloudflare.com)
+3. Install Wrangler CLI: `npm install -g wrangler`
+4. Login to Cloudflare: `wrangler login`
+5. Deploy: `wrangler deploy`
+6. Configure environment variables in Cloudflare Dashboard:
+   - `UPSTASH_REDIS_REST_URL` (Required - Get from [Upstash](https://upstash.com))
+   - `UPSTASH_REDIS_REST_TOKEN` (Required)
+   - `ORIGIN=*` (or your frontend domain)
+   - `RATE_LIMIT_ENABLED=true`
+   - `RATE_LIMIT_WINDOW_MS=60000`
+   - `RATE_LIMIT_LIMIT=100`
 
-**Why Vercel?**
-- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Serverless architecture with automatic scaling
-- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Global CDN for fast response times
-- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Free tier with generous limits
-- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Automatic HTTPS and custom domains
-- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Git-based deployments (auto-deploy on push)
+**Why Cloudflare Workers?**
+- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Edge computing with ultra-low latency
+- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Global network across 300+ cities
+- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Free tier with 100,000 requests/day
+- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Automatic HTTPS and DDoS protection
+- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Git-based deployments
+- ![Supported](https://img.shields.io/badge/Supported-brightgreen?style=flat-square) Built-in Redis support via Upstash
 
+**Environment Variables:**
 
----
+| Key | Value | Required |
+|-----|-------|----------|
+| `UPSTASH_REDIS_REST_URL` | Your Upstash Redis URL | Yes |
+| `UPSTASH_REDIS_REST_TOKEN` | Your Upstash Redis Token | Yes |
+| `ORIGIN` | `*` or your domain | No |
+| `RATE_LIMIT_ENABLED` | `true` | No |
+| `RATE_LIMIT_WINDOW_MS` | `60000` | No |
+| `RATE_LIMIT_LIMIT` | `100` | No |
+
+For detailed instructions, see [CLOUDFLARE.md](./CLOUDFLARE.md)
+
+### Vercel Proxy (Separate Deployment)
+
+For HLS streaming with CORS support, deploy our separate proxy:
+
+**Repository:** [vercel-proxy](https://github.com/ryanwtf88/vercel-proxy)
+
+This standalone proxy is deployed on Vercel to handle CDN requests that may be blocked by Cloudflare Workers. It adds CORS headers and rewrites M3U8 playlists.
+
+**Quick Deploy:**
+1. Visit the [vercel-proxy repository](https://github.com/ryanwtf88/vercel-proxy)
+2. Click "Deploy to Vercel" or fork and deploy manually
+3. Use the proxy endpoint in your streaming requests
+
+For more details, see the [vercel-proxy README](https://github.com/ryanwtf88/vercel-proxy#readme)
+
+### Replit Deployment
+
+1. Import this repository into Replit
+2. Click the Run button
+3. Your API will be available at your Replit URL
+
+For detailed deployment instructions, troubleshooting, and best practices, see the [DEPLOYMENT.md](https://github.com/ryanwtf88/hianime-api/blob/master/DEPLOYMENT.md) guide.
 
 ---
 
 ## Documentation
 
-All endpoints return JSON responses. Base URL: `/api/v2`
+All endpoints return JSON responses. Base URL: `/api/v1`
 
 ### 1. GET Anime Home Page
 
@@ -239,21 +294,18 @@ Retrieve the home page data including spotlight anime, trending shows, top airin
 
 **Endpoint:**
 ```
-GET /api/v2/home
+GET /api/v1/home
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/home');
+const resp = await fetch('/api/v1/home');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -278,8 +330,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 2. GET Next Episode Schedule
@@ -288,21 +338,18 @@ Get the next episode schedule for a specific anime.
 
 **Endpoint:**
 ```
-GET /api/v2/schedule/next/:id
+GET /api/v1/schedule/next/:id
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/schedule/next/one-piece-100');
+const resp = await fetch('/api/v1/schedule/next/one-piece-100');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -316,8 +363,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 4. GET Anime List Page
@@ -326,7 +371,7 @@ Retrieve anime lists based on various categories and filters.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/:query/:category?page=:page
+GET /api/v1/animes/:query/:category?page=:page
 ```
 
 **Valid Queries:**
@@ -355,15 +400,12 @@ GET /api/v2/animes/:query/:category?page=:page
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/az-list/a?page=1');
+const resp = await fetch('/api/v1/animes/az-list/a?page=1');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -393,8 +435,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 5. GET Anime Detailed Info
@@ -403,21 +443,18 @@ Retrieve comprehensive information about a specific anime.
 
 **Endpoint:**
 ```
-GET /api/v2/anime/:id
+GET /api/v1/anime/:id
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/anime/attack-on-titan-112');
+const resp = await fetch('/api/v1/anime/attack-on-titan-112');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -456,8 +493,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 6. GET Search Results
@@ -466,21 +501,18 @@ Search for anime by keyword with pagination support.
 
 **Endpoint:**
 ```
-GET /api/v2/search?keyword=:query&page=:page
+GET /api/v1/search?keyword=:query&page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/search?keyword=one+piece&page=1');
+const resp = await fetch('/api/v1/search?keyword=one+piece&page=1');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -510,8 +542,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 7. GET Search Suggestions
@@ -520,21 +550,18 @@ Get autocomplete suggestions while searching for anime.
 
 **Endpoint:**
 ```
-GET /api/v2/suggestion?keyword=:query
+GET /api/v1/suggestion?keyword=:query
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/suggestion?keyword=naruto');
+const resp = await fetch('/api/v1/suggestion?keyword=naruto');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -553,8 +580,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 8. Filter Anime
@@ -563,7 +588,7 @@ Filter anime based on multiple criteria.
 
 **Endpoint:**
 ```
-GET /api/v2/filter?type=:type&status=:status&rated=:rated&score=:score&season=:season&language=:language&start_date=:start_date&end_date=:end_date&sort=:sort&genres=:genres&page=:page
+GET /api/v1/filter?type=:type&status=:status&rated=:rated&score=:score&season=:season&language=:language&start_date=:start_date&end_date=:end_date&sort=:sort&genres=:genres&page=:page
 ```
 
 **Query Parameters:**
@@ -583,15 +608,12 @@ GET /api/v2/filter?type=:type&status=:status&rated=:rated&score=:score&season=:s
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/filter?type=tv&status=currently_airing&sort=score&genres=action,fantasy&page=1');
+const resp = await fetch('/api/v1/filter?type=tv&status=currently_airing&sort=score&genres=action,fantasy&page=1');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -607,8 +629,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 9. GET Filter Options
@@ -617,21 +637,18 @@ Get all available filter options.
 
 **Endpoint:**
 ```
-GET /api/v2/filter/options
+GET /api/v1/filter/options
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/filter/options');
+const resp = await fetch('/api/v1/filter/options');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -649,8 +666,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 10. GET Anime Characters
@@ -659,21 +674,18 @@ Retrieve character list for a specific anime.
 
 **Endpoint:**
 ```
-GET /api/v2/characters/:id?page=:page
+GET /api/v1/characters/:id?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/characters/one-piece-100?page=1');
+const resp = await fetch('/api/v1/characters/one-piece-100?page=1');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -697,8 +709,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 11. GET Character Details
@@ -707,13 +717,13 @@ Get detailed information about a character or voice actor.
 
 **Endpoint:**
 ```
-GET /api/v2/character/:id
+GET /api/v1/character/:id
 ```
 
 **Request Example (Character):**
 
 ```javascript
-const resp = await fetch('/api/v2/character/character:roronoa-zoro-7');
+const resp = await fetch('/api/v1/character/character:roronoa-zoro-7');
 const data = await resp.json();
 console.log(data);
 ```
@@ -721,15 +731,12 @@ console.log(data);
 **Request Example (Actor):**
 
 ```javascript
-const resp = await fetch('/api/v2/character/people:kana-hanazawa-1');
+const resp = await fetch('/api/v1/character/people:kana-hanazawa-1');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -745,8 +752,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 12. GET Anime Episodes
@@ -755,21 +760,18 @@ Retrieve the episode list for a specific anime.
 
 **Endpoint:**
 ```
-GET /api/v2/episodes/:id
+GET /api/v1/episodes/:id
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/episodes/steins-gate-3');
+const resp = await fetch('/api/v1/episodes/steins-gate-3');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -789,9 +791,238 @@ console.log(data);
 }
 ```
 
-</details>
+---
+
+### 13. GET Anime Episode Servers
+
+Get available streaming servers for a specific episode.
+
+**Endpoint:**
+```
+GET /api/v1/servers?id=:episodeId
+```
+
+**Request Example:**
+
+```javascript
+const resp = await fetch('/api/v1/servers?id=steinsgate-3?ep=213');
+const data = await resp.json();
+console.log(data);
+```
+
+**Response Schema:**
+
+```javascript
+{
+  "success": true,
+  "data": {
+    "episodeNumber": 1,
+    "sub": [
+      {
+        "serverName": "HD-1",
+        "serverId": 4
+      },
+      {
+        "serverName": "HD-2",
+        "serverId": 1
+      }
+    ],
+    "dub": [
+      {
+        "serverName": "HD-1",
+        "serverId": 4
+      }
+    ]
+  }
+}
+```
 
 ---
+
+### 14. GET Anime Episode Streaming Links
+
+Retrieve streaming links and metadata for a specific episode.
+
+**Endpoint:**
+```
+GET /api/v1/stream?id=:episodeId&server=:server&type=:type
+```
+
+**Query Parameters:**
+
+- `id` - Episode ID (required)
+- `server` - Server name (default: hd-1)
+- `type` - sub or dub (default: sub)
+
+**Request Example:**
+
+```javascript
+const resp = await fetch('/api/v1/stream?id=102994&server=hd-2&type=sub');
+const data = await resp.json();
+console.log(data);
+```
+
+**Response Schema:**
+
+```javascript
+{
+  "success": true,
+  "data": {
+    "id": "steinsgate-3::ep=136197",
+    "type": "dub",
+    "link": {
+      "file": "https://loda-lassan/master.m3u8",
+      "type": "hls"
+    },
+    "tracks": [
+      {
+        "file": "https://loda-lassan/eng-2.vtt",
+        "label": "English",
+        "kind": "captions",
+        "default": true
+      },
+      {
+        "file": "https://loda-lassan.vtt",
+        "kind": "thumbnails"
+      }
+    ],
+    "intro": {
+      "start": 81,
+      "end": 170
+    },
+    "outro": {
+      "start": 1315,
+      "end": 1404
+    },
+    "server": "HD-2"
+  }
+}
+```
+
+---
+
+### 15. GET Embedded Video Player
+
+Returns an embedded video player HTML page for the specified episode.
+
+**Endpoint (Path Parameters):**
+```
+GET /api/v1/embed/:server/:id/:type
+```
+
+**Endpoint (Query Parameters):**
+```
+GET /api/v1/embed?id=:episodeId&server=:server&type=:type
+```
+
+**Path/Query Parameters:**
+
+- `server` - Server ID (hd-1, hd-2) (default: hd-2)
+- `id` - Episode ID (required)
+- `type` - Audio type: sub or dub (default: sub)
+
+**Request Example (Path Params):**
+
+```javascript
+// Direct embed URL
+window.location.href = '/api/v1/embed/hd-2/102994/sub';
+```
+
+**Request Example (Query Params):**
+
+```javascript
+// Embed with query parameters
+window.location.href = '/api/v1/embed?id=102994&server=hd-2&type=sub';
+```
+
+**Response:**
+
+Returns an HTML page with an embedded video player featuring:
+- HLS.js video playback with adaptive quality
+- Quality selection (Auto, 1080p, 720p, 480p, 360p)
+- Playback speed control (0.25x - 2x)
+- Subtitle support with customizable styling
+- Skip intro/outro buttons (10 seconds)
+- Fullscreen support
+- Picture-in-picture mode
+- Keyboard shortcuts
+- Progress bar with intro/outro highlights
+
+**Usage Example:**
+
+```html
+<!-- Embed in iframe -->
+<iframe 
+  src="https://your-api.com/api/v1/embed/hd-2/102994/sub"
+  width="100%" 
+  height="500px"
+  frameborder="0"
+  allowfullscreen
+></iframe>
+```
+
+---
+
+### 16. GET Proxy Stream/Subtitle
+
+Proxies video streams and subtitle files with proper headers to bypass CORS restrictions.
+
+**Endpoint:**
+```
+GET /api/v1/proxy?url=:url&referer=:referer
+```
+
+**Query Parameters:**
+
+- `url` - URL to proxy (video stream M3U8 or subtitle VTT file) (required)
+- `referer` - Referer header value (default: https://megacloud.tv)
+
+**Request Example (Video Stream):**
+
+```javascript
+const streamUrl = encodeURIComponent('https://example.com/video/master.m3u8');
+const referer = encodeURIComponent('https://megacloud.tv');
+const resp = await fetch(`/api/v1/proxy?url=${streamUrl}&referer=${referer}`);
+// Returns proxied M3U8 playlist with rewritten URLs
+```
+
+**Request Example (Subtitle):**
+
+```javascript
+const subtitleUrl = encodeURIComponent('https://example.com/subtitles/english.vtt');
+const resp = await fetch(`/api/v1/proxy?url=${subtitleUrl}&referer=${referer}`);
+// Returns proxied VTT subtitle file
+```
+
+**Response (M3U8 Playlist):**
+
+```
+#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=1920x1080
+/api/v1/proxy?url=https%3A%2F%2Fexample.com%2F1080p.m3u8&referer=https%3A%2F%2Fmegacloud.tv
+#EXT-X-STREAM-INF:BANDWIDTH=1000000,RESOLUTION=1280x720
+/api/v1/proxy?url=https%3A%2F%2Fexample.com%2F720p.m3u8&referer=https%3A%2F%2Fmegacloud.tv
+```
+
+**Response (VTT Subtitle):**
+
+```
+WEBVTT
+
+00:00:01.000 --> 00:00:04.000
+This is a subtitle line
+
+00:00:05.000 --> 00:00:08.000
+Another subtitle line
+```
+
+**Features:**
+
+- Automatically rewrites M3U8 playlist URLs to proxy through the API
+- Streams video segments directly without buffering
+- Adds proper CORS headers
+- Maintains original referer for source validation
+- Supports both video streams and subtitle files
 
 ---
 
@@ -801,7 +1032,7 @@ Retrieve anime schedules for 7 days starting from the given date (or today).
 
 **Endpoint:**
 ```
-GET /api/v2/schedules
+GET /api/v1/schedules
 ```
 
 **Query Parameters:**
@@ -811,15 +1042,12 @@ GET /api/v2/schedules
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/schedules?date=2024-01-01');
+const resp = await fetch('/api/v1/schedules?date=2024-01-01');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -839,8 +1067,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 18. GET All Genres
@@ -849,21 +1075,18 @@ Retrieve all available anime genres.
 
 **Endpoint:**
 ```
-GET /api/v2/genres
+GET /api/v1/genres
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/genres');
+const resp = await fetch('/api/v1/genres');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -881,8 +1104,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 19. GET Top Airing
@@ -891,13 +1112,13 @@ Retrieve currently airing top anime.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/top-airing?page=:page
+GET /api/v1/animes/top-airing?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/top-airing?page=1');
+const resp = await fetch('/api/v1/animes/top-airing?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -910,13 +1131,13 @@ Retrieve most popular anime.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/most-popular?page=:page
+GET /api/v1/animes/most-popular?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/most-popular?page=1');
+const resp = await fetch('/api/v1/animes/most-popular?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -929,13 +1150,13 @@ Retrieve most favorited anime.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/most-favorite?page=:page
+GET /api/v1/animes/most-favorite?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/most-favorite?page=1');
+const resp = await fetch('/api/v1/animes/most-favorite?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -948,13 +1169,13 @@ Retrieve completed anime series.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/completed?page=:page
+GET /api/v1/animes/completed?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/completed?page=1');
+const resp = await fetch('/api/v1/animes/completed?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -967,13 +1188,13 @@ Retrieve recently added anime.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/recently-added?page=:page
+GET /api/v1/animes/recently-added?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/recently-added?page=1');
+const resp = await fetch('/api/v1/animes/recently-added?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -986,13 +1207,13 @@ Retrieve recently updated anime.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/recently-updated?page=:page
+GET /api/v1/animes/recently-updated?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/recently-updated?page=1');
+const resp = await fetch('/api/v1/animes/recently-updated?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -1005,13 +1226,13 @@ Retrieve top upcoming anime.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/top-upcoming?page=:page
+GET /api/v1/animes/top-upcoming?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/top-upcoming?page=1');
+const resp = await fetch('/api/v1/animes/top-upcoming?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -1024,7 +1245,7 @@ Retrieve anime filtered by specific genre.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/genre/:genre?page=:page
+GET /api/v1/animes/genre/:genre?page=:page
 ```
 
 **Available Genres:** action, adventure, cars, comedy, dementia, demons, drama, ecchi, fantasy, game, harem, historical, horror, isekai, josei, kids, magic, martial arts, mecha, military, music, mystery, parody, police, psychological, romance, samurai, school, sci-fi, seinen, shoujo, shoujo ai, shounen, shounen ai, slice of life, space, sports, super power, supernatural, thriller, vampire
@@ -1032,7 +1253,7 @@ GET /api/v2/animes/genre/:genre?page=:page
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/genre/action?page=1');
+const resp = await fetch('/api/v1/animes/genre/action?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -1045,7 +1266,7 @@ Retrieve anime filtered by production studio or company.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/producer/:producer?page=:page
+GET /api/v1/animes/producer/:producer?page=:page
 ```
 
 **Producer Examples:** bones, toei-animation, mappa, ufotable, kyoto-animation, wit-studio, madhouse, a-1-pictures, trigger, cloverworks
@@ -1053,15 +1274,12 @@ GET /api/v2/animes/producer/:producer?page=:page
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/producer/bones?page=1');
+const resp = await fetch('/api/v1/animes/producer/bones?page=1');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -1091,8 +1309,6 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ### 28. GET Subbed Anime
@@ -1101,13 +1317,13 @@ Retrieve anime with subtitles available.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/subbed-anime?page=:page
+GET /api/v1/animes/subbed-anime?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/subbed-anime?page=1');
+const resp = await fetch('/api/v1/animes/subbed-anime?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -1120,13 +1336,13 @@ Retrieve anime with English dub available.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/dubbed-anime?page=:page
+GET /api/v1/animes/dubbed-anime?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/dubbed-anime?page=1');
+const resp = await fetch('/api/v1/animes/dubbed-anime?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -1139,13 +1355,13 @@ Retrieve anime movies.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/movie?page=:page
+GET /api/v1/animes/movie?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/movie?page=1');
+const resp = await fetch('/api/v1/animes/movie?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -1158,13 +1374,13 @@ Retrieve anime TV series.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/tv?page=:page
+GET /api/v1/animes/tv?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/tv?page=1');
+const resp = await fetch('/api/v1/animes/tv?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -1177,13 +1393,13 @@ Retrieve Original Video Animation (OVA) content.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/ova?page=:page
+GET /api/v1/animes/ova?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/ova?page=1');
+const resp = await fetch('/api/v1/animes/ova?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -1196,13 +1412,13 @@ Retrieve Original Net Animation (ONA) content.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/ona?page=:page
+GET /api/v1/animes/ona?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/ona?page=1');
+const resp = await fetch('/api/v1/animes/ona?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -1215,13 +1431,13 @@ Retrieve special anime episodes.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/special?page=:page
+GET /api/v1/animes/special?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/special?page=1');
+const resp = await fetch('/api/v1/animes/special?page=1');
 const data = await resp.json();
 console.log(data);
 ```
@@ -1234,24 +1450,60 @@ Retrieve anime events.
 
 **Endpoint:**
 ```
-GET /api/v2/animes/events?page=:page
+GET /api/v1/animes/events?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/animes/events?page=1');
+const resp = await fetch('/api/v1/animes/events?page=1');
 const data = await resp.json();
 console.log(data);
 ```
 
 ---
 
+### 36. Clear Redis Cache
+
+Clear all cached data from Redis. Useful for forcing fresh data retrieval.
+
+**Endpoint:**
+```
+GET /api/v1/admin/clear-cache
+```
+
+**Request Example:**
+
+```javascript
+const resp = await fetch('/api/v1/admin/clear-cache');
+const data = await resp.json();
+console.log(data);
+```
+
+**Response Schema:**
+
+```javascript
+{
+  "success": true,
+  "data": {
+    "success": true,
+    "message": "Cache cleared successfully",
+    "keysCleared": 5
+  }
+}
+```
+
+**Notes:**
+- This endpoint clears ALL cached data
+- Use sparingly as it will impact performance temporarily
+- Returns the number of cache keys that were cleared
+- If Redis is not configured, returns an error message
+
 ---
 
 ## Development
 
-Pull requests and stars are always welcome. If you encounter any bug or want to add a new feature to this API, consider creating a new [issue](https://github.com/ryanwtf7/hianime-api/issues). If you wish to contribute to this project, feel free to make a pull request.
+Pull requests and stars are always welcome. If you encounter any bug or want to add a new feature to this API, consider creating a new [issue](https://github.com/ryanwtf88/hianime-api/issues). If you wish to contribute to this project, feel free to make a pull request.
 
 ### Running in Development Mode
 
@@ -1273,21 +1525,18 @@ Retrieve latest anime news articles.
 
 **Endpoint:**
 ```
-GET /api/v2/news?page=:page
+GET /api/v1/news?page=:page
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/news?page=1');
+const resp = await fetch('/api/v1/news?page=1');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -1306,9 +1555,46 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
+
+### 38. GET Watch2gether Rooms
+
+Retrieve active watch party rooms.
+
+**Endpoint:**
+```
+GET /api/v1/watch2gether?room=:filter
+```
+
+**Filters:** `all`, `on_air`, `scheduled`, `waiting`, `ended`
+
+**Request Example:**
+
+```javascript
+const resp = await fetch('/api/v1/watch2gether?room=on_air');
+const data = await resp.json();
+console.log(data);
+```
+
+**Response Schema:**
+
+```javascript
+{
+  "success": true,
+  "data": {
+    "rooms": [
+      {
+        "id": "room-id",
+        "animeTitle": "One Piece",
+        "roomTitle": "Watch One Piece together",
+        "status": "On-air",
+        "type": "SUB",
+        "episode": "Episode 1"
+      }
+    ]
+  }
+}
+```
 
 ---
 
@@ -1318,21 +1604,18 @@ Retrieve a random anime ID.
 
 **Endpoint:**
 ```
-GET /api/v2/random
+GET /api/v1/random
 ```
 
 **Request Example:**
 
 ```javascript
-const resp = await fetch('/api/v2/random');
+const resp = await fetch('/api/v1/random');
 const data = await resp.json();
 console.log(data);
 ```
 
 **Response Schema:**
-
-<details>
-<summary>Example</summary>
 
 ```javascript
 {
@@ -1343,19 +1626,17 @@ console.log(data);
 }
 ```
 
-</details>
-
 ---
 
 ## Contributors
 
 Thanks to the following people for keeping this project alive and relevant:
 
-<a href="https://github.com/ryanwtf7/hianime-api/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ryanwtf7/hianime-api" alt="Contributors" />
+<a href="https://github.com/ryanwtf88/hianime-api/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ryanwtf88/hianime-api" alt="Contributors" />
 </a>
 
-Want to contribute? Check out our [contribution guidelines](https://github.com/ryanwtf7/hianime-api/blob/main/CONTRIBUTING.md) and feel free to submit a pull request!
+Want to contribute? Check out our [contribution guidelines](https://github.com/ryanwtf88/hianime-api/blob/main/CONTRIBUTING.md) and feel free to submit a pull request!
 
 ---
 
@@ -1372,7 +1653,7 @@ Special thanks to the following projects for inspiration and reference:
 
 If you find this project useful, please consider giving it a star on GitHub!
 
-[![GitHub stars](https://img.shields.io/github/stars/ryanwtf7/hianime-api?style=social)](https://github.com/ryanwtf7/hianime-api/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/ryanwtf88/hianime-api?style=social)](https://github.com/ryanwtf88/hianime-api/stargazers)
 
 ---
 
@@ -1380,6 +1661,6 @@ If you find this project useful, please consider giving it a star on GitHub!
 
 **Made by RY4N**
 
-[Report Bug](https://github.com/ryanwtf7/hianime-api/issues) • [Request Feature](https://github.com/ryanwtf7/hianime-api/issues)
+[Report Bug](https://github.com/ryanwtf88/hianime-api/issues) • [Request Feature](https://github.com/ryanwtf88/hianime-api/issues)
 
 </div>
